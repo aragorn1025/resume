@@ -40,11 +40,11 @@ jobs:
           REPOSITORY: ${{ github.repository }}
         run: |
           image="${UPSTREAM_IMAGE_NAME}:${UPSTREAM_IMAGE_TAG}"
-          echo "image=${image}" >> $GITHUB_OUTPUT
+          echo "image=${image}" >> "$GITHUB_OUTPUT"
           if docker manifest inspect "${image}" > /dev/null 2>&1; then
-            echo "is_build_image=false" >> $GITHUB_OUTPUT
+            echo "is_build_image=false" >> "$GITHUB_OUTPUT"
           elif [[ "ghcr.io/${REPOSITORY,,}" == "${UPSTREAM_IMAGE_NAME}" ]]; then
-            echo "is_build_image=true" >> $GITHUB_OUTPUT
+            echo "is_build_image=true" >> "$GITHUB_OUTPUT"
           else
             echo "::error::Image ${image} does not exist. Forks do not build images; modify UPSTREAM_IMAGE_NAME in this workflow to build your own Dockerfile."
             exit 1

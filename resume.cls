@@ -165,38 +165,38 @@
 }
 
 % education
-\tl_new:N \g_resume_education_school_tl
-\tl_new:N \g_resume_education_location_tl
-\tl_new:N \g_resume_education_degree_tl
-\tl_new:N \g_resume_education_gpa_tl
-\tl_new:N \g_resume_education_gpa_max_tl
-\tl_new:N \g_resume_education_start_tl
-\tl_new:N \g_resume_education_end_tl
+\tl_new:N \l_resume_education_school_tl
+\tl_new:N \l_resume_education_location_tl
+\tl_new:N \l_resume_education_degree_tl
+\tl_new:N \l_resume_education_gpa_tl
+\tl_new:N \l_resume_education_gpa_max_tl
+\tl_new:N \l_resume_education_start_tl
+\tl_new:N \l_resume_education_end_tl
 \keys_define:nn{resume/education}{
-    school   .tl_gset:N = \g_resume_education_school_tl,
-    location .tl_gset:N = \g_resume_education_location_tl,
-    degree   .tl_gset:N = \g_resume_education_degree_tl,
-    gpa      .tl_gset:N = \g_resume_education_gpa_tl,
-    gpa_max  .tl_gset:N = \g_resume_education_gpa_max_tl,
+    school   .tl_set:N  = \l_resume_education_school_tl,
+    location .tl_set:N  = \l_resume_education_location_tl,
+    degree   .tl_set:N  = \l_resume_education_degree_tl,
+    gpa      .tl_set:N  = \l_resume_education_gpa_tl,
+    gpa_max  .tl_set:N  = \l_resume_education_gpa_max_tl,
     gpa_max  .initial:n = 4.00,
-    start    .tl_gset:N = \g_resume_education_start_tl,
-    end      .tl_gset:N = \g_resume_education_end_tl,
+    start    .tl_set:N  = \l_resume_education_start_tl,
+    end      .tl_set:N  = \l_resume_education_end_tl,
 }
 \cs_new_protected:Nn \__resume_education:nn {
-    \tl_gclear:N \g_resume_education_school_tl
-    \tl_gclear:N \g_resume_education_location_tl
-    \tl_gclear:N \g_resume_education_degree_tl
-    \tl_gclear:N \g_resume_education_gpa_tl
-    \tl_gset:Nn  \g_resume_education_gpa_max_tl{4.00}
-    \tl_gclear:N \g_resume_education_start_tl
-    \tl_gclear:N \g_resume_education_end_tl
+    \tl_clear:N \l_resume_education_school_tl
+    \tl_clear:N \l_resume_education_location_tl
+    \tl_clear:N \l_resume_education_degree_tl
+    \tl_clear:N \l_resume_education_gpa_tl
+    \tl_set:Nn  \l_resume_education_gpa_max_tl{4.00}
+    \tl_clear:N \l_resume_education_start_tl
+    \tl_clear:N \l_resume_education_end_tl
     \keys_set:nn{resume/education}{#1}
     \vspace{\l_resume_item_separator_tl}
-    \textbf{\g_resume_education_school_tl} \hfill
-    \g_resume_education_location_tl \\
-    \g_resume_education_degree_tl
-    \tl_if_empty:NF \g_resume_education_gpa_tl{,~ GPA:~ \g_resume_education_gpa_tl/\g_resume_education_gpa_max_tl} \hfill
-    \g_resume_education_start_tl--\g_resume_education_end_tl \par
+    \textbf{\l_resume_education_school_tl} \hfill
+    \l_resume_education_location_tl \\
+    \l_resume_education_degree_tl
+    \tl_if_empty:NF \l_resume_education_gpa_tl{,~ GPA:~ \l_resume_education_gpa_tl/\l_resume_education_gpa_max_tl} \hfill
+    \l_resume_education_start_tl--\l_resume_education_end_tl \par
     \tl_if_blank:nF{#2}{
         \begin{itemize}
             #2
@@ -225,7 +225,7 @@
     \tl_clear:N \l_resume_skill_group_tl
     \keys_set:nn{resume/skill}{#1}
     \bool_if:NTF \l_resume_is_first_skill_bool {
-        \bool_gset_false:N \l_resume_is_first_skill_bool
+        \bool_set_false:N \l_resume_is_first_skill_bool
         \vspace{\l_resume_item_separator_tl}
     }{
         \vspace{\l_resume_point_separator_tl}
@@ -233,7 +233,7 @@
     \textbf{\l_resume_skill_group_tl}:\,#2 \par
 }
 \cs_new_protected:Nn \__resume_skill_begin: {
-    \bool_gset_true:N \l_resume_is_first_skill_bool
+    \bool_set_true:N \l_resume_is_first_skill_bool
     \section{Technical~ Skills}
 }
 \cs_new_protected:Nn \__resume_skill_end: {

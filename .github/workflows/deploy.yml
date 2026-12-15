@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE_NAME: ghcr.io/aragorn1025/resume
+  UPSTREAM_IMAGE_NAME: ghcr.io/aragorn1025/resume
   AUTHOR_NAME: ${{ vars.AUTHOR_NAME || github.repository_owner }}
 
 jobs:
@@ -36,17 +36,17 @@ jobs:
       - name: Check if image exists on GHCR
         id: check
         env:
-          IMAGE_TAG: ${{ hashFiles('Dockerfile') }}
+          UPSTREAM_IMAGE_TAG: ${{ hashFiles('Dockerfile') }}
           REPOSITORY: ${{ github.repository }}
         run: |
-          image="${IMAGE_NAME}:${IMAGE_TAG}"
+          image="${UPSTREAM_IMAGE_NAME}:${UPSTREAM_IMAGE_TAG}"
           echo "image=${image}" >> $GITHUB_OUTPUT
           if docker manifest inspect "${image}" > /dev/null 2>&1; then
             echo "is_build_image=false" >> $GITHUB_OUTPUT
-          elif [[ "ghcr.io/${REPOSITORY,,}" == "${IMAGE_NAME}" ]]; then
+          elif [[ "ghcr.io/${REPOSITORY,,}" == "${UPSTREAM_IMAGE_NAME}" ]]; then
             echo "is_build_image=true" >> $GITHUB_OUTPUT
           else
-            echo "::error::Image ${image} does not exist. Forks do not build images; modify IMAGE_NAME in this workflow to build your own Dockerfile."
+            echo "::error::Image ${image} does not exist. Forks do not build images; modify UPSTREAM_IMAGE_NAME in this workflow to build your own Dockerfile."
             exit 1
           fi
 
@@ -75,7 +75,7 @@ jobs:
           push: true
           tags: |
             ${{ needs.check-image.outputs.image }}
-            ${{ env.IMAGE_NAME }}:latest
+            ${{ env.UPSTREAM_IMAGE_NAME }}:latest
           no-cache: true
 
   build-website:

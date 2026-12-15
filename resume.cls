@@ -139,47 +139,6 @@
     }
 }
 
-% experience
-\tl_new:N \l_resume_experience_company_tl
-\tl_new:N \l_resume_experience_location_tl
-\tl_new:N \l_resume_experience_title_tl
-\tl_new:N \l_resume_experience_start_tl
-\tl_new:N \l_resume_experience_end_tl
-\keys_define:nn{resume/experience}{
-    company  .tl_set:N = \l_resume_experience_company_tl,
-    location .tl_set:N = \l_resume_experience_location_tl,
-    title    .tl_set:N = \l_resume_experience_title_tl,
-    start    .tl_set:N = \l_resume_experience_start_tl,
-    end      .tl_set:N = \l_resume_experience_end_tl,
-}
-\cs_new_protected:Nn \__resume_experience:nn {
-    \group_begin:
-        \keys_set:nn{resume/experience}{#1}
-        \__resume_entry:nnnnn{
-            \l_resume_experience_company_tl
-        }{
-            \l_resume_experience_location_tl
-        }{
-            \l_resume_experience_title_tl
-        }{
-            \l_resume_experience_start_tl--\l_resume_experience_end_tl
-        }{
-            #2
-        }
-    \group_end:
-}
-\cs_new_protected:Nn \__resume_experience_begin: {
-    \section{Experience}
-}
-\cs_new_protected:Nn \__resume_experience_end: {
-}
-\NewDocumentEnvironment{resumeexperience}{}{
-    \NewDocumentCommand{\experience}{O{} +m}{\__resume_experience:nn{##1}{##2}}
-    \__resume_experience_begin:
-}{
-    \__resume_experience_end:
-}
-
 % education
 \tl_new:N \l_resume_education_school_tl
 \tl_new:N \l_resume_education_location_tl
@@ -225,6 +184,47 @@
     \__resume_education_begin:
 }{
     \__resume_education_end:
+}
+
+% experience
+\tl_new:N \l_resume_experience_company_tl
+\tl_new:N \l_resume_experience_location_tl
+\tl_new:N \l_resume_experience_title_tl
+\tl_new:N \l_resume_experience_start_tl
+\tl_new:N \l_resume_experience_end_tl
+\keys_define:nn{resume/experience}{
+    company  .tl_set:N = \l_resume_experience_company_tl,
+    location .tl_set:N = \l_resume_experience_location_tl,
+    title    .tl_set:N = \l_resume_experience_title_tl,
+    start    .tl_set:N = \l_resume_experience_start_tl,
+    end      .tl_set:N = \l_resume_experience_end_tl,
+}
+\cs_new_protected:Nn \__resume_experience:nn {
+    \group_begin:
+        \keys_set:nn{resume/experience}{#1}
+        \__resume_entry:nnnnn{
+            \l_resume_experience_company_tl
+        }{
+            \l_resume_experience_location_tl
+        }{
+            \l_resume_experience_title_tl
+        }{
+            \l_resume_experience_start_tl--\l_resume_experience_end_tl
+        }{
+            #2
+        }
+    \group_end:
+}
+\cs_new_protected:Nn \__resume_experience_begin: {
+    \section{Experience}
+}
+\cs_new_protected:Nn \__resume_experience_end: {
+}
+\NewDocumentEnvironment{resumeexperience}{}{
+    \NewDocumentCommand{\experience}{O{} +m}{\__resume_experience:nn{##1}{##2}}
+    \__resume_experience_begin:
+}{
+    \__resume_experience_end:
 }
 
 % skill

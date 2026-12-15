@@ -64,38 +64,28 @@
 \setlength{\tabcolsep}{0pt}
 
 % header
-\tl_new:N \l_resume_name_tl
-\tl_new:N \l_resume_email_tl
-\tl_new:N \l_resume_phone_tl
-\tl_new:N \l_resume_linkedin_tl
-\tl_new:N \l_resume_github_tl
-\tl_new:N \l_resume_location_tl
-\tl_new:N \l_resume_note_tl
-\keys_define:nn{resume/header}{
-    name     .tl_set:N = \l_resume_name_tl,
-    email    .tl_set:N = \l_resume_email_tl,
-    phone    .tl_set:N = \l_resume_phone_tl,
-    linkedin .tl_set:N = \l_resume_linkedin_tl,
-    github   .tl_set:N = \l_resume_github_tl,
-    location .tl_set:N = \l_resume_location_tl,
-    note     .tl_set:N = \l_resume_note_tl,
-}
-\NewDocumentCommand{\resumeheader}{m}
-{
-    \tl_clear:N \l_resume_note_tl
-    \keys_set:nn{resume/header}{#1}
-    {
-        \centering
-        {\huge\bfseries \l_resume_name_tl}\\[\l_resume_point_separator_tl]
-        \href{mailto:\l_resume_email_tl}{\l_resume_email_tl}\,\,|\,\,
-        \l_resume_phone_tl\,\,|\,\,
-        \l_resume_location_tl\\
-        \href{https\c_colon_str//linkedin.com/in/\l_resume_linkedin_tl}{linkedin.com/in/\l_resume_linkedin_tl}\,\,|\,\,
-        \href{https\c_colon_str//github.com/\l_resume_github_tl}{github.com/\l_resume_github_tl}
-        \tl_if_empty:NF \l_resume_note_tl {
-            \,\,|\,\,\l_resume_note_tl
-        }\\
+\tl_new:N \l_resume_header_separator_tl
+\NewDocumentEnvironment{resumeheader}{m}{
+    \NewDocumentCommand{\entry}{m}{
+        \l_resume_header_separator_tl##1
+        \tl_set:Nn \l_resume_header_separator_tl {\,\,|\,\,}
+        \ignorespaces
     }
+    \NewDocumentCommand{\link}{m m}{\entry{\href{##2}{##1}}}
+    \NewDocumentCommand{\email}{m}{\link{##1}{mailto\c_colon_str##1}}
+    \NewDocumentCommand{\phone}{m m}{\link{##1}{tel\c_colon_str##2}}
+    \NewDocumentCommand{\linkedin}{m}{\link{linkedin.com/in/##1}{https\c_colon_str//linkedin.com/in/##1}}
+    \NewDocumentCommand{\github}{m}{\link{github.com/##1}{https\c_colon_str//github.com/##1}}
+    \RenewDocumentCommand{\newline}{}{
+        \tl_set:Nn \l_resume_header_separator_tl {\\}
+        \ignorespaces
+    }
+    \tl_clear:N \l_resume_header_separator_tl
+    \centering
+    {\huge\bfseries #1}\\[\l_resume_point_separator_tl]
+    \ignorespaces
+}{
+    \\
 }
 
 % summary

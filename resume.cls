@@ -227,6 +227,31 @@
     \__resume_experience_end:
 }
 
+% projects
+\tl_new:N \l_resume_project_name_tl
+\keys_define:nn{resume/project}{
+    name .tl_set:N = \l_resume_project_name_tl,
+}
+\cs_new_protected:Nn \__resume_project:nn {
+    \group_begin:
+        \keys_set:nn{resume/project}{#1}
+        \__resume_entry:nnnnn{\l_resume_project_name_tl}{}{}{}{
+            #2
+        }
+    \group_end:
+}
+\cs_new_protected:Nn \__resume_projects_begin: {
+    \section{Projects}
+}
+\cs_new_protected:Nn \__resume_projects_end: {
+}
+\NewDocumentEnvironment{resumeprojects}{}{
+    \NewDocumentCommand{\project}{O{} +m}{\__resume_project:nn{##1}{##2}}
+    \__resume_projects_begin:
+}{
+    \__resume_projects_end:
+}
+
 % skill
 \bool_new:N \l_resume_is_first_skill_bool
 \tl_new:N \l_resume_skill_group_tl

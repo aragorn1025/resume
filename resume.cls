@@ -123,6 +123,22 @@
     \__resume_summary_end:
 }
 
+% entry
+\cs_new_protected:Nn \__resume_entry:nnnnn {
+    \vspace{\l_resume_item_separator_tl}
+    \textbf{#1} \hfill #2
+    \bool_lazy_and:nnF {\tl_if_blank_p:n {#3}} {\tl_if_blank_p:n {#4}} {
+        \\
+        #3 \hfill #4
+    }
+    \par
+    \tl_if_blank:nF {#5} {
+        \begin{itemize}
+            #5
+        \end{itemize}
+    }
+}
+
 % experience
 \tl_new:N \l_resume_experience_company_tl
 \tl_new:N \l_resume_experience_location_tl
@@ -137,20 +153,20 @@
     end      .tl_set:N = \l_resume_experience_end_tl,
 }
 \cs_new_protected:Nn \__resume_experience:nn {
-    \tl_clear:N \l_resume_experience_company_tl
-    \tl_clear:N \l_resume_experience_location_tl
-    \tl_clear:N \l_resume_experience_title_tl
-    \tl_clear:N \l_resume_experience_start_tl
-    \tl_clear:N \l_resume_experience_end_tl
-    \keys_set:nn{resume/experience}{#1}
-    \vspace{\l_resume_item_separator_tl}
-    \textbf{\l_resume_experience_company_tl} \hfill
-    \l_resume_experience_location_tl \\
-    \l_resume_experience_title_tl \hfill
-    \l_resume_experience_start_tl--\l_resume_experience_end_tl \par
-    \begin{itemize}
-        #2
-    \end{itemize}
+    \group_begin:
+        \keys_set:nn{resume/experience}{#1}
+        \__resume_entry:nnnnn{
+            \l_resume_experience_company_tl
+        }{
+            \l_resume_experience_location_tl
+        }{
+            \l_resume_experience_title_tl
+        }{
+            \l_resume_experience_start_tl--\l_resume_experience_end_tl
+        }{
+            #2
+        }
+    \group_end:
 }
 \cs_new_protected:Nn \__resume_experience_begin: {
     \section{Experience}
@@ -183,25 +199,21 @@
     end      .tl_set:N  = \l_resume_education_end_tl,
 }
 \cs_new_protected:Nn \__resume_education:nn {
-    \tl_clear:N \l_resume_education_school_tl
-    \tl_clear:N \l_resume_education_location_tl
-    \tl_clear:N \l_resume_education_degree_tl
-    \tl_clear:N \l_resume_education_gpa_tl
-    \tl_set:Nn  \l_resume_education_gpa_max_tl{4.00}
-    \tl_clear:N \l_resume_education_start_tl
-    \tl_clear:N \l_resume_education_end_tl
-    \keys_set:nn{resume/education}{#1}
-    \vspace{\l_resume_item_separator_tl}
-    \textbf{\l_resume_education_school_tl} \hfill
-    \l_resume_education_location_tl \\
-    \l_resume_education_degree_tl
-    \tl_if_empty:NF \l_resume_education_gpa_tl{,~ GPA:~ \l_resume_education_gpa_tl/\l_resume_education_gpa_max_tl} \hfill
-    \l_resume_education_start_tl--\l_resume_education_end_tl \par
-    \tl_if_blank:nF{#2}{
-        \begin{itemize}
+    \group_begin:
+        \keys_set:nn{resume/education}{#1}
+        \__resume_entry:nnnnn{
+            \l_resume_education_school_tl
+        }{
+            \l_resume_education_location_tl
+        }{
+            \l_resume_education_degree_tl
+            \tl_if_empty:NF \l_resume_education_gpa_tl{,~ GPA:~ \l_resume_education_gpa_tl/\l_resume_education_gpa_max_tl}
+        }{
+            \l_resume_education_start_tl--\l_resume_education_end_tl
+        }{
             #2
-        \end{itemize}
-    }
+        }
+    \group_end:
 }
 \cs_new_protected:Nn \__resume_education_begin: {
     \section{Education}

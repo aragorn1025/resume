@@ -252,7 +252,7 @@
     \__resume_projects_end:
 }
 
-% skill
+% skills
 \bool_new:N \l_resume_is_first_skill_bool
 \tl_new:N \l_resume_skill_group_tl
 \keys_define:nn{resume/skill}{
@@ -269,15 +269,15 @@
     }
     \textbf{\l_resume_skill_group_tl}:\,#2 \par
 }
-\cs_new_protected:Nn \__resume_skill_begin: {
+\cs_new_protected:Nn \__resume_skills_begin: {
     \bool_set_true:N \l_resume_is_first_skill_bool
-    \section{Technical~ Skills}
+    \section{Skills}
 }
-\cs_new_protected:Nn \__resume_skill_end: {
+\cs_new_protected:Nn \__resume_skills_end: {
 }
-\NewDocumentEnvironment{resumeskill}{}{
+\NewDocumentEnvironment{resumeskills}{}{
     \NewDocumentCommand{\skill}{O{} m}{\__resume_skill:nn{##1}{##2}}
-    \__resume_skill_begin:
+    \__resume_skills_begin:
 }{
-    \__resume_skill_end:
+    \__resume_skills_end:
 }

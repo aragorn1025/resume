@@ -39,7 +39,7 @@ The layout is defined in `resume.cls`, so `<MAIN_CONTENT_FILE>.tex` only holds t
 |---|---|---|
 | `margin` | `0.5in` | Page margin |
 | `section_separator` | `1.2em` | Space above each section title |
-| `item_separator` | `0.4em` | Space above each education, experience, projects, or skills entry |
+| `item_separator` | `0.4em` | Space above each entry in the education, experience, projects, and skills sections |
 | `point_separator` | `0.1em` | Space between bullet points |
 
 Other options, such as the font size `10pt`, are passed to the `article` class.

@@ -3,6 +3,7 @@ name: deploy
 on:
   push:
     branches: ['main']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,10 +13,39 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE_NAME: ghcr.io/aragorn1025/resume
-  AUTHOR_NAME: ${{ vars.AUTHOR_NAME || github.repository_owner }}
+  UPSTREAM_REPOSITORY: aragorn1025/resume
+  UPSTREAM_CONTENT_FILES: Aragorn_Dai_Resume
+  MAIN_CONTENT_FILE: ${{ vars.MAIN_CONTENT_FILE || github.repository_owner }}
 
 jobs:
+  list-content-files:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      content_files: ${{ steps.list.outputs.content_files }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: List content files to deploy
+        id: list
+        shell: bash
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          shopt -s nullglob
+          content_files=""
+          for file in *.tex; do
+            if [[ "${REPOSITORY,,}" == "${UPSTREAM_REPOSITORY,,}" || ",${UPSTREAM_CONTENT_FILES}," != *",${file%.tex},"* ]]; then
+              content_files+="${file},"
+            fi
+          done
+          if [[ ",${content_files}" != *",${MAIN_CONTENT_FILE}.tex,"* ]]; then
+            echo "::error::${MAIN_CONTENT_FILE}.tex is not found. Add your own content file, or set the repository variable MAIN_CONTENT_FILE."
+            exit 1
+          fi
+          echo "content_files=${content_files%,}" >> "$GITHUB_OUTPUT"
+
   check-image:
     runs-on: ubuntu-latest
     permissions:
@@ -36,17 +66,17 @@ jobs:
       - name: Check if image exists on GHCR
         id: check
         env:
-          IMAGE_TAG: ${{ hashFiles('Dockerfile') }}
+          UPSTREAM_IMAGE_TAG: ${{ hashFiles('Dockerfile') }}
           REPOSITORY: ${{ github.repository }}
         run: |
-          image="${IMAGE_NAME}:${IMAGE_TAG}"
-          echo "image=${image}" >> $GITHUB_OUTPUT
+          image="ghcr.io/${UPSTREAM_REPOSITORY}:${UPSTREAM_IMAGE_TAG}"
+          echo "image=${image}" >> "$GITHUB_OUTPUT"
           if docker manifest inspect "${image}" > /dev/null 2>&1; then
-            echo "is_build_image=false" >> $GITHUB_OUTPUT
-          elif [[ "ghcr.io/${REPOSITORY,,}" == "${IMAGE_NAME}" ]]; then
-            echo "is_build_image=true" >> $GITHUB_OUTPUT
+            echo "is_build_image=false" >> "$GITHUB_OUTPUT"
+          elif [[ "${REPOSITORY,,}" == "${UPSTREAM_REPOSITORY,,}" ]]; then
+            echo "is_build_image=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::error::Image ${image} does not exist. Forks do not build images; modify IMAGE_NAME in this workflow to build your own Dockerfile."
+            echo "::error::Image ${image} does not exist. Forks do not build images."
             exit 1
           fi
 
@@ -75,12 +105,12 @@ jobs:
           push: true
           tags: |
             ${{ needs.check-image.outputs.image }}
-            ${{ env.IMAGE_NAME }}:latest
+            ghcr.io/${{ env.UPSTREAM_REPOSITORY }}:latest
           no-cache: true
 
   build-website:
-    needs: [check-image, build-image]
-    if: ${{ !cancelled() && needs.check-image.result == 'success' && (needs.build-image.result == 'success' || needs.build-image.result == 'skipped') }}
+    needs: [list-content-files, check-image, build-image]
+    if: ${{ !cancelled() && needs.list-content-files.result == 'success' && needs.check-image.result == 'success' && (needs.build-image.result == 'success' || needs.build-image.result == 'skipped') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -93,20 +123,30 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Compile Resume PDF
+      - name: Compile Resume PDFs
+        shell: bash
+        env:
+          CONTENT_FILES: ${{ needs.list-content-files.outputs.content_files }}
         run: |
-          xelatex -interaction=nonstopmode -halt-on-error resume.tex
+          for content_file in ${CONTENT_FILES//,/ }; do
+            xelatex -interaction=nonstopmode -halt-on-error "${content_file}"
+          done
       - name: Prepare static files
+        shell: bash
+        env:
+          CONTENT_FILES: ${{ needs.list-content-files.outputs.content_files }}
         run: |
           mkdir -p dist
-          cp resume.pdf "dist/${{ env.AUTHOR_NAME }}_Resume.pdf"
+          for content_file in ${CONTENT_FILES//,/ }; do
+            cp "${content_file%.tex}.pdf" dist/
+          done
           cat > dist/index.html << EOF
           <!doctype html>
           <meta charset="utf-8">
-          <meta http-equiv="refresh" content="0; url=${{ env.AUTHOR_NAME }}_Resume.pdf">
-          <link rel="canonical" href="${{ env.AUTHOR_NAME }}_Resume.pdf">
+          <meta http-equiv="refresh" content="0; url=${MAIN_CONTENT_FILE}.pdf">
+          <link rel="canonical" href="${MAIN_CONTENT_FILE}.pdf">
           <title>Resume</title>
-          <a href="${{ env.AUTHOR_NAME }}_Resume.pdf">Resume (PDF)</a>
+          <a href="${MAIN_CONTENT_FILE}.pdf">Resume</a>
           EOF
       - name: Upload static files as artifact
         uses: actions/upload-pages-artifact@v5
